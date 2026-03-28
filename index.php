@@ -19,28 +19,33 @@ try {
 $error_msg = "";
 if(isset($_POST['login'])){
     $user = mysqli_real_escape_string($conn, $_POST['username']);
-    $pass = mysqli_real_escape_string($conn, $_POST['password']);
+    $pass = $_POST['password'];
 
     // Gi-apil nato ang 'role' sa SELECT query
-    $query = "SELECT * FROM users WHERE username='$user' AND password='$pass'";
+    $query = "SELECT * FROM users WHERE username='$user'";
     $result = mysqli_query($conn, $query);
 
     if(mysqli_num_rows($result) > 0){
         $row = mysqli_fetch_assoc($result);
         
-        // I-save ang data sa Session
-        $_SESSION['user_id'] = $row['id'];
-        $_SESSION['username'] = $row['username'];
-        $_SESSION['role'] = $row['role'];
+        // Verify password against hash
+        if(password_verify($pass, $row['password'])){
+            // I-save ang data sa Session
+            $_SESSION['user_id'] = $row['id'];
+            $_SESSION['username'] = $row['username'];
+            $_SESSION['role'] = $row['role'];
 
-        if($row['role'] == 'admin'){
-            header("Location: admin/index.php");
-        } elseif ($row['role'] == 'staff') {
-            header("Location: staff/index.php");
+            if($row['role'] == 'admin'){
+                header("Location: admin/index.php");
+            } elseif ($row['role'] == 'staff') {
+                header("Location: staff/index.php");
+            } else {
+                header("Location: home.php");
+            }
+            exit();
         } else {
-            header("Location: home.php");
+            $error_msg = "Invalid Username or Password!";
         }
-        exit();
     } else {
         $error_msg = "Invalid Username or Password!";
     }

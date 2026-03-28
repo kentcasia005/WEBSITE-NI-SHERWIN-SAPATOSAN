@@ -8,7 +8,7 @@ if(isset($_POST['register'])){
     // Proteksyon batok sa SQL Injection
     $name = mysqli_real_escape_string($conn, $_POST['fullname']);
     $user = mysqli_real_escape_string($conn, $_POST['username']);
-    $pass = mysqli_real_escape_string($conn, $_POST['password']);
+    $pass = password_hash($_POST['password'], PASSWORD_DEFAULT);
 
     $query = "INSERT INTO users (fullname, username, password) VALUES ('$name', '$user', '$pass')";
     
